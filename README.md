@@ -15,23 +15,23 @@
 - 无效的未知工具调用仍由适配器拒绝，并在安全续跑中向模型返回当前允许的工具；仅在遇到未知工具时记录受限诊断（工具名、当轮数量、todo/market/manager 是否可用），绝不记录工具参数、账号凭据、聊天内容。
 - 本地新增工具清单跨轮变化、原生有效 `todo_write`、发现能力限制、诊断脱敏测试。真实 Lingxi API 已返回结构正确的 DSH `run_code` 请求（没有本机执行）。**发布不代表已通过完整 DSH Agent 开发任务验收**。
 
-DSH Desktop provider adapter for WPS Lingxi (local 0.5.0 source snapshot).
+DSH Desktop 的 WPS 灵犀 provider 适配器（0.5.0 本地源码快照）。
 
-## Features
-- Model catalog and WPS Lingxi cowork streaming provider integration.
-- DSH-native tool-call blocks from host-visible tool schemas and model tool-call envelopes.
-- Permission and command execution remain the responsibility of DSH host.
-- Structured tool results are forwarded into the next conversation turn.
-- Error finishes always return a nonempty `failure.code`; no cloud sandbox action is treated as an authorized local execution.
+## 功能
+- 模型目录与 WPS 灵犀 cowork 流式 provider 集成。
+- 基于宿主可见的工具 schema 与模型工具调用封装生成 DSH 原生工具调用块。
+- 权限与命令执行仍由 DSH 宿主负责。
+- 结构化工具结果会转发到下一轮对话。
+- 错误结束总是返回非空 `failure.code`；云端沙箱动作不会被当作已授权的本地执行。
 
-## Tests
-Run `npm test` for offline tests. `npm run test:machine` performs environment-dependent credential/SQLite tests and may require WPS installation, login and a supported Node.js version.
+## 测试
+运行 `npm test` 执行离线测试。`npm run test:machine` 执行依赖环境的凭据/SQLite 测试，可能需要安装 WPS、登录以及受支持的 Node.js 版本。
 
-## Security
-See [SECURITY.md](SECURITY.md). Local sessions, logs, archives, evidence and user-specific paths are intentionally excluded.
+## 安全
+见 [SECURITY.md](SECURITY.md)。本地会话、日志、归档、证据和用户特定路径均有意排除在外。
 
-## Note
-WPS upstream behavior varies; tool-call compatibility is verified with offline fixtures. Production DSH permission approval and execution must be validated separately.
+## 注意
+WPS 上游行为会变化；工具调用兼容性通过离线夹具验证。生产环境中的 DSH 权限审批与执行必须单独验证。
 
 ---
 
@@ -85,10 +85,10 @@ npm test
 
 协议实现独立编写，开发时参考公开的社区项目 [xinstart-1/dsh-connect-lingxi](https://github.com/xinstart-1/dsh-connect-lingxi) 中的原生接口规格说明；该仓库采用 MIT 许可证。本版本的离线测试会覆盖 SSE 分片、工具 Schema、历史工具结果、错误及回退域名。真正的 DSH 工具执行与权限批准仍由 DSH 决定。
 
-## 0.5.7 Native unavailable-tool recovery (2026-11-17)
+## 0.5.7 原生不可用工具恢复（2026-11-17）
 
-DSH may expose fewer tools in an individual model turn than its overall UI tool inventory. In 0.5.6, Lingxi sometimes requested an unoffered planning tool such as todo_write; the bridge correctly rejected it but treated it as a terminal protocol error.
+DSH 在单次模型回合中暴露的工具可能少于其整体 UI 工具清单。在 0.5.6 中，灵犀有时会请求本轮未提供的规划工具（如 todo_write）；桥接层正确拒绝了它，但把它当成了终止性的协议错误。
 
-0.5.7 maintains the same strict host-tool boundary: unoffered tool names and invalid argument schemas are never dispatched to DSH. For a repairable native request, the adapter sends the validation failure and current-turn tool inventory to the next native API attempt. After three attempts, it fails closed. Mixed batches with valid and invalid names are rejected atomically.
+0.5.7 保持同样严格的宿主工具边界：未提供的工具名和无效的参数 schema 绝不会被派发给 DSH。对于可修复的原生请求，适配器会把校验失败信息和本轮工具清单发给下一次原生 API 尝试。三次尝试后仍未修复则安全失败。包含有效与无效名称的混合批次会被原子拒绝。
 
-Offline regression tests cover todo_write rejection, successful recovery to an offered run_code, repeated failures, and mixed-batch atomicity. Live Lingxi native API protocol was verified without executing local tools. Full DSH host task recovery requires a user-installed smoke test.
+离线回归测试覆盖 todo_write 拒绝、成功恢复到本轮提供的 run_code、重复失败以及混合批次的原子性。灵犀原生 API 协议已在未执行本地工具的情况下实测验证。完整的 DSH 宿主任务恢复仍需用户安装后做冒烟测试。
